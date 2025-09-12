@@ -23,8 +23,8 @@ namespace MGroup.AISolve.MSolve
         /// </summary>
         /// <param name="parameterValues">A double array containing arbitrary parameters ordered as in <see cref="IModelResponse.GetModelResponse"/>.</param>
         /// <returns>
-        /// A <see cref="IParentAnalyzer"/> instance for the solution of the <see cref="MGroup.MSolve.Discretization.Entities.Model"/> 
-        /// made, as obtained from <see cref="ModelCreator"/>.
+        /// A <see cref="IParentAnalyzer"/> instance for the solution of the <see cref="MGroup.MSolve.Discretization.Entities.Model"/>,
+		/// as obtained from <see cref="ModelCreator"/>.
         /// </returns>
         IParentAnalyzer InitializeProblem(double[] parameterValues);
 
@@ -34,7 +34,7 @@ namespace MGroup.AISolve.MSolve
         /// </summary>
         /// <param name="parameterValues">A double array containing arbitrary parameters ordered as in <see cref="IModelResponse.GetModelResponse"/>.</param>
         /// <returns>A double array with the raw values of the solution of the linear system constructed by <see cref="InitializeProblem"/>.</returns>
-        /// <exception cref="InvalidOperationException"></exception>
+        /// <exception cref="InvalidOperationException">Thrown if this object was not initialized properly.</exception>
         double[] GetModelResponse(double[] parameterValues)
         {
             if (ModelCreator == null) 

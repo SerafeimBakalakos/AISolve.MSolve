@@ -1,4 +1,4 @@
-﻿//TODO: abstract this in order to be used with points in various coordinate systems
+//TODO: abstract this in order to be used with points in various coordinate systems
 //TODO: perhaps the origin should be (0.0, 0.0) and the meshes could then be transformed. Abaqus does something similar with its
 //      meshed parts during assembly
 namespace MGroup.AISolve.MSolve.Tests
@@ -22,7 +22,19 @@ namespace MGroup.AISolve.MSolve.Tests
         private readonly int cellsPerX, cellsPerY, cellsPerZ;
         private readonly int verticesPerX, verticesPerY, verticesPerZ;
 
-        public UniformMeshGenerator3D(double minX, double minY, double minZ, double maxX, double maxY, double maxZ,
+		/// <summary>
+		/// Creates a new instance of <see cref="UniformMeshGenerator3D{TNode}"/> with the specified settings.
+		/// </summary>
+		/// <param name="minX">The minimum coordinate along axis X.</param>
+		/// <param name="minY">The minimum coordinate along axis Y.</param>
+		/// <param name="minZ">The minimum coordinate along axis Z.</param>
+		/// <param name="maxX">The maximum coordinate along axis X.</param>
+		/// <param name="maxY">The maximum coordinate along axis Y.</param>
+		/// <param name="maxZ">The maximum coordinate along axis Z.</param>
+		/// <param name="cellsPerX">The number of cells/elements along axis X.</param>
+		/// <param name="cellsPerY">The number of cells/elements along axis Y.</param>
+		/// <param name="cellsPerZ">The number of cells/elements along axis Z.</param>
+		public UniformMeshGenerator3D(double minX, double minY, double minZ, double maxX, double maxY, double maxZ,
             int cellsPerX, int cellsPerY, int cellsPerZ)
         {
             this.minX = minX;
@@ -39,13 +51,17 @@ namespace MGroup.AISolve.MSolve.Tests
             this.verticesPerZ = cellsPerZ + 1;
         }
 
+		/// <summary>
+		/// If true, the node and element IDs will be 0-bases. If false, they will be 1-based.
+		/// </summary>
         public bool StartIDsAt0 { get; set; } = true;
 
-        /// <summary>
-        /// Generates a uniform mesh with the dimensions and density defined in the constructor.
-        /// </summary>
-        /// <returns></returns>
-        public (IReadOnlyList<TNode> nodes, IReadOnlyList<CellConnectivity<TNode>> elements)
+		/// <summary>
+		/// Generates a uniform mesh with the dimensions and density defined in the constructor.
+		/// </summary>
+		/// <param name="createNode">Function to create a concrete implementation of <typeparamref name="TNode"/>.</param>
+		/// <returns>The nodes and elements of the mesh.</returns>
+		public (IReadOnlyList<TNode> nodes, IReadOnlyList<CellConnectivity<TNode>> elements)
             CreateMesh(CreateNode<TNode> createNode)
         {
             TNode[] nodes = CreateNodes(createNode);

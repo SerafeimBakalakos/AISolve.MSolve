@@ -13,12 +13,20 @@ using MGroup.Solvers.LinearSystem;
 
 namespace MGroup.AISolve.MSolve.Tests
 {
+	/// <summary>
+	/// Creates MSolve models for 3D elasticity analysis, with structured meshes.
+	/// </summary>
     internal class Elasticity3DModelCreator : IModelCreator
     {
         private const double cubeSide = 1.0;
         private const int numElementsPerSide = 16; // must be even
 
-        public Model GetModel(double[] parameterValues)
+		/// <summary>
+		/// Creates an MSolve model with structured mesh and the provided elasticity modulus and external distributed load.
+		/// </summary>
+		/// <param name="parameterValues">The model's parameters include elasticity modulus and external distributed load.</param>
+		/// <returns>An MSolve model</returns>
+		public Model GetModel(double[] parameterValues)
         {
             // Mesh
             double minX = 0, minY = 0, minZ = 0;
@@ -77,6 +85,12 @@ namespace MGroup.AISolve.MSolve.Tests
             return model;
         }
 
+		/// <summary>
+		/// Finds nodes of the model that satisfy the provided criteria.
+		/// </summary>
+		/// <param name="predicate">The criteria that nodes must satisfy.</param>
+		/// <param name="model">The MSolve model.</param>
+		/// <returns>A list of the target nodes.</returns>
         public static List<Node> FindNodesWith(Func<Node, bool> predicate, Model model)
         {
             var result = new List<Node>();
@@ -109,6 +123,14 @@ namespace MGroup.AISolve.MSolve.Tests
             return isLoaded;
         }
 
+		/// <summary>
+		/// Calculates the mean vertical (z-axis) displacement of a specific node across all its instances in the FEM model.
+		/// </summary>
+		/// <param name="monitorNode">The node of interest.</param>
+		/// <param name="algebraicModel">An object that manages all matrices and vectors of the physical model.</param>
+		/// <param name="solverLogger">The logger used during solution.</param>
+		/// <param name="solutionValues">The displacements obtained by solving the linear system.</param>
+		/// <returns>The target vertical displacement.</returns>
         public static double GetMeanValueOfMonitoredNode(Node monitorNode, IAlgebraicModel algebraicModel, ISolverLogger solverLogger, double[] solutionValues)
         {
             //int numIterations = solverLogger.GetNumIterationsOfIterativeAlgorithm(0);
@@ -117,6 +139,12 @@ namespace MGroup.AISolve.MSolve.Tests
             return algebraicModel.ExtractSingleValue(solutionVector, monitorNode, StructuralDof.TranslationZ);
         }
 
+		/// <summary>
+		/// Selects a node of the physical model to monitor during multiple solutions, based on its geometry.
+		/// </summary>
+		/// <param name="model">The physical model in MSolve.</param>
+		/// <returns>The target node to be used for monitoring.</returns>
+		/// <exception cref="Exception">Thrown if a monitor node cannot be decided.</exception>
         public static Node FindMonitoredNode(Model model)
         {
             if (numElementsPerSide % 2 == 1)

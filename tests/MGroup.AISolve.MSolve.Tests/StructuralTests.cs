@@ -1,4 +1,4 @@
-﻿using MGroup.AISolve.Core;
+using MGroup.AISolve.Core;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -7,6 +7,9 @@ using Xunit;
 
 namespace MGroup.AISolve.MSolve.Tests
 {
+	/// <summary>
+	/// Tests that combine all AI-Solve features.
+	/// </summary>
     public class StructuralTests
     {
         private const int numAnalysesTotal = 300;
@@ -14,7 +17,11 @@ namespace MGroup.AISolve.MSolve.Tests
         private const int numPrincipalComponents = 8;
         private const int seed = 13;
 
-        [Fact]
+		/// <summary>
+		/// Solves a 3D elasticity example with AI-Solve. Specifically the PCG algorithm is used, where the POD-2G method is
+		/// employed as a preconditioner and a machine learning surrogate is trained for warm start.
+		/// </summary>
+		[Fact]
         public static void Elasticity3DTest()
         {
             // Do NOT execute on Azure DevOps
@@ -37,6 +44,11 @@ namespace MGroup.AISolve.MSolve.Tests
                 $"Mean uTop={mean}");
         }
 
+		/// <summary>
+		/// Generates a list of random value sets for the model parameters.
+		/// </summary>
+		/// <param name="numAnalysesTotal">The number of parameter sets (each set for one analysis) to generate.</param>
+		/// <returns>A list of random value sets</returns>
         private static IList<double[]> GenerateParameterValues(int numAnalysesTotal)
         {
             double meanE = 2000; //MPa
@@ -56,6 +68,14 @@ namespace MGroup.AISolve.MSolve.Tests
             return samples;
         }
 
+		/// <summary>
+		/// Generates random numbers following the normal distribution.
+		/// </summary>
+		/// <param name="count">How many numbers to generate.</param>
+		/// <param name="mean">The mean of the distribution.</param>
+		/// <param name="stddev">The standard deviation of the distribution.</param>
+		/// <param name="rng">A random number generator.</param>
+		/// <returns>A collection of random numbers.</returns>
         private static IEnumerable<double> GenerateSamplesNormal(int count, double mean, double stddev, Random rng)
         {
             double[] samples = new double[count];
@@ -63,6 +83,5 @@ namespace MGroup.AISolve.MSolve.Tests
             return samples;
             //return Normal.Samples(rng, mean, stddev);
         }
-
     }
 }
