@@ -1,11 +1,6 @@
 using MGroup.AISolve.Core;
 using MGroup.AISolve.MachineLearning;
 using MGroup.Constitutive.Structural;
-using MGroup.Constitutive.Structural.MachineLearning.Surrogates;
-using MGroup.LinearAlgebra.Iterative.AlgebraicMultiGrid;
-using MGroup.LinearAlgebra.Iterative.AlgebraicMultiGrid.PodAmg;
-using MGroup.LinearAlgebra.Iterative.AlgebraicMultiGrid.Smoothing;
-using MGroup.LinearAlgebra.Iterative.GaussSeidel;
 using MGroup.LinearAlgebra.Iterative.PreconditionedConjugateGradient;
 using MGroup.LinearAlgebra.Iterative.Termination.Iterations;
 using MGroup.LinearAlgebra.Matrices;
@@ -71,10 +66,10 @@ namespace MGroup.AISolve.MSolve
 			analyzer.Solve();
 
 			int numPcgIterations = CurrentSolverLogger.GetNumIterationsOfIterativeAlgorithm(0);
-			int solutionLength = CurrentAlgebraicModel.LinearSystem.Solution.Length();
+			int solutionLength = CurrentAlgebraicModel.LinearSystem.Solution.Length;
 			Debug.WriteLine($"Number of PCG iterations = {numPcgIterations}. Dofs = {solutionLength}.");
 
-			return ((GlobalVector)analyzer.ChildAnalyzer.CurrentAnalysisResult).SingleVector.RawData;
+			return ((Vector)analyzer.ChildAnalyzer.CurrentAnalysisResult).RawData;
 		}
 
         /// <inheritdoc/>
@@ -86,7 +81,7 @@ namespace MGroup.AISolve.MSolve
         {
             var model = ModelCreator.GetModel(parameterValues);
 
-            var pcgBuilder = new PcgAlgorithm.Builder
+            var pcgBuilder = new PcgAlgorithm.Factory
             {
                 ResidualTolerance = 1E-6,
                 MaxIterationsProvider = new PercentageMaxIterationsProvider(maxIterationsOverMatrixOrder: 0.5)
@@ -99,7 +94,7 @@ namespace MGroup.AISolve.MSolve
 
             if (useAmgPreconditioner) 
             {
-                solverFactory.PreconditionerFactory = amgPreconditionerFactory;
+                solverFactory.Preconditioner = amgPreconditionerFactory;
             }
 
             var algebraicModel = solverFactory.BuildAlgebraicModel(model);
