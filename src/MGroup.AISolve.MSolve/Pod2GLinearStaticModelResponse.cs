@@ -1,28 +1,26 @@
-using MGroup.AISolve.Core;
-using MGroup.AISolve.MachineLearning;
-using MGroup.Constitutive.Structural;
-using MGroup.LinearAlgebra.Iterative.PreconditionedConjugateGradient;
-using MGroup.LinearAlgebra.Iterative.Termination.Iterations;
-using MGroup.LinearAlgebra.Matrices;
-using MGroup.LinearAlgebra.Vectors;
-using MGroup.MachineLearning.Utilities;
-using MGroup.MSolve.AnalysisWorkflow;
-using MGroup.MSolve.Solution;
-using MGroup.MSolve.Solution.AlgebraicModel;
-using MGroup.NumericalAnalyzers;
-using MGroup.Solvers.Iterative;
-using MGroup.Solvers.LinearSystem;
-using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-
 namespace MGroup.AISolve.MSolve
 {
-    /// <summary>
-    /// Implements the <see href="https://arxiv.org/abs/2207.02543">POD2G algorithm</see> for the solution of 
-    /// parameterized linear steady state computational mechanics problems.
-    /// </summary>
-    public class Pod2GLinearStaticModelResponse : Pod2GResponse, IMSolveModelResponse
+	using System;
+	using System.Collections.Generic;
+	using System.Diagnostics;
+
+	using MGroup.AISolve.Core;
+	using MGroup.AISolve.MachineLearning.Pod2G;
+	using MGroup.Constitutive.Structural;
+	using MGroup.LinearAlgebra.Iterative.PreconditionedConjugateGradient;
+	using MGroup.LinearAlgebra.Iterative.Termination.Iterations;
+	using MGroup.LinearAlgebra.Vectors;
+	using MGroup.MSolve.AnalysisWorkflow;
+	using MGroup.MSolve.Solution;
+	using MGroup.MSolve.Solution.AlgebraicModel;
+	using MGroup.NumericalAnalyzers;
+	using MGroup.Solvers.Iterative;
+
+	/// <summary>
+	/// Implements the <see href="https://arxiv.org/abs/2207.02543">POD2G algorithm</see> for the solution of 
+	/// parameterized linear steady state computational mechanics problems.
+	/// </summary>
+	public class Pod2GLinearStaticModelResponse : Pod2GResponse, IMSolveModelResponse
     {
 		/// <inheritdoc/>
 		public IModelCreator ModelCreator { get; }
@@ -94,7 +92,7 @@ namespace MGroup.AISolve.MSolve
 
             if (useAmgPreconditioner) 
             {
-                solverFactory.Preconditioner = amgPreconditionerFactory;
+                solverFactory.Preconditioner = pod2gPreconditioner;
             }
 
             var algebraicModel = solverFactory.BuildAlgebraicModel(model);

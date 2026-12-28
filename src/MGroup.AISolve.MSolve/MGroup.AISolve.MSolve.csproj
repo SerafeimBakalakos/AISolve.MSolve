@@ -11,9 +11,10 @@
     <PackageIconUrl>https://github.com/mgroupntua/AISolve.MSolve/raw/develop/AISolveMSolve.png</PackageIconUrl>  </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="MGroup.AISolve.MachineLearning" Version="0.1.0-unstable.0" />
-    <PackageReference Include="MGroup.NumericalAnalyzers.Discretization" Version="0.2.0-unstable.83" />
-    <PackageReference Include="MGroup.Solvers.MachineLearning" Version="0.2.0-unstable.115" />
+    <PackageReference Include="MGroup.AISolve.MachineLearning" Version="0.1.0-unstable.6" />
+    <PackageReference Include="MGroup.Constitutive.Structural" Version="0.2.0-unstable.93" />
+    <PackageReference Include="MGroup.NumericalAnalyzers.Discretization" Version="0.2.0-unstable.86" />
+    <PackageReference Include="MGroup.Solvers" Version="0.2.0-unstable.209" />
     <PackageReference Include="Microsoft.SourceLink.GitHub" Version="1.1.1" PrivateAssets="All" />
   </ItemGroup>
 

@@ -3,8 +3,7 @@ namespace MGroup.AISolve.MSolve
 	using System;
 	using System.Collections.Generic;
 
-	using MGroup.LinearAlgebra.AlgebraicMultiGrid;
-	using MGroup.LinearAlgebra.AlgebraicMultiGrid.PodAmg;
+	using MGroup.AISolve.MachineLearning.Pod2G;
 	using MGroup.LinearAlgebra.Extensions;
 	using MGroup.LinearAlgebra.Iterative;
 	using MGroup.LinearAlgebra.Iterative.PreconditionedConjugateGradient;
@@ -31,7 +30,7 @@ namespace MGroup.AISolve.MSolve
 		private readonly IDofOrderer dofOrderer;
 		private readonly PcgAlgorithm pcgAlgorithm;
 		private readonly IPreconditioner initialPreconditioner;
-		private readonly PodAmgPreconditioner amgPreconditioner;
+		private readonly Pod2GPreconditioner amgPreconditioner;
 		private readonly bool matrixPatternWillNotBeModified;
 		private readonly int numSolutionVectorsForPod;
 		private readonly int numPrincipalComponentsInPod;
@@ -41,7 +40,7 @@ namespace MGroup.AISolve.MSolve
 		private bool useAmgPreconditioner;
 
 		private Pod2GSolver(IDofOrderer dofOrderer, PcgAlgorithm pcgAlgorithm, bool matrixPatternWillNotBeModified,
-			IPreconditioner initialPreconditioner, PodAmgPreconditioner amgPreconditioner,
+			IPreconditioner initialPreconditioner, Pod2GPreconditioner amgPreconditioner,
 			int numSolutionVectorsForPod, int numPrincipalComponentsInPod, CaeFffnSurrogate surrogate)
 		{
 			this.dofOrderer = dofOrderer;
@@ -88,7 +87,8 @@ namespace MGroup.AISolve.MSolve
 		public void SetModel(double[] modelParameters, IModel model)
 		{
 			modelParametersCurrent = modelParameters.Copy();
-			var assembler = new CsrMatrixAssembler(sortColsOfEachRow: true);
+			var assembler = new CsrMatrixAssembler(isMatrixSymmetric: true);
+			assembler.SortColsOfEachRow = true;
 			//assembler.DropEntryTolerance = -1;
 			AlgebraicModel = new GlobalAlgebraicModel<CsrMatrix>(model, dofOrderer, assembler);
 			this.LinearSystem = AlgebraicModel.LinearSystem;
@@ -253,7 +253,7 @@ namespace MGroup.AISolve.MSolve
 					.AddPreSmoother(new GaussSeidelIterationCsr(forwardDirection: true), 1)
 					.AddPreSmoother(new GaussSeidelIterationCsr(forwardDirection: false), 1)
 					.SetPostSmoothersSameAsPreSmoothers();
-				var amgPreconditioner = new PodAmgPreconditioner(
+				var amgPreconditioner = new Pod2GPreconditioner(
 					keepOnlyNonZeroPrincipalComponents: true, smoothing, numIterations: 1);
 
 				return new Pod2GSolver(DofOrderer, pcgAlgorithm, MatrixPatternWillNotBeModified, initialPreconditioner,
